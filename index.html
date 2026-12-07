@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1318">
+<title>KatsuCurri</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --bg:#f7f5f1; --card:#ffffff; --card2:#f0ece4; --line:#e2dcd1;
+    --txt:#1a1d21; --dim:#6f7783; --accent:#e0862f; --accent-soft:#f6e3cb;
+    --good:#1f9d78; --bad:#d0492f; --shadow:0 1px 2px rgba(20,20,20,.06),0 8px 24px rgba(20,20,20,.05);
+    --radius:18px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0f1318; --card:#181e26; --card2:#1f2731; --line:#2b3542;
+    --txt:#eef2f7; --dim:#93a1b2; --accent:#f0954a; --accent-soft:#3a2a1c;
+    --good:#37c8a0; --bad:#ef6f52; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;
+    padding-bottom:calc(74px + env(safe-area-inset-bottom));
+  }
+  #app{max-width:600px;margin:0 auto;min-height:100vh;position:relative}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:calc(14px + env(safe-area-inset-top)) 18px 12px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--accent),#b9581f);color:#fff;font-weight:800;font-size:15px;letter-spacing:-.5px}
+  h1{font-size:17px;margin:0;letter-spacing:-.3px}
+  .tag{font-size:11.5px;color:var(--dim)}
+  .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:17px;cursor:pointer}
+  main{padding:0 18px}
+  .screen{display:none;animation:fade .18s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:.4}to{opacity:1}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .card + .card{margin-top:12px}
+  .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);font-weight:600}
+  .big{font-variant-numeric:tabular-nums;letter-spacing:-1.5px;font-weight:700}
+  .mono{font-variant-numeric:tabular-nums}
+  .btn{border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:650;cursor:pointer;
+    font-family:inherit;width:100%;background:var(--card2);color:var(--txt)}
+  .btn.primary{background:linear-gradient(140deg,var(--accent),#c9691f);color:#fff}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim)}
+  .btn.danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+  .btn:disabled{opacity:.45}
+  .btn.sm{padding:10px 14px;font-size:14px;width:auto;border-radius:11px;font-weight:600}
+  .target{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .target .val{font-size:30px;font-weight:750;letter-spacing:-1px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+    padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 12px 11px}
+  .metric .v{font-size:23px;font-weight:750;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+  .metric .k{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+  .hero{padding:20px 18px}
+  .hero .v{font-size:64px;line-height:1;font-weight:750;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+  .hero .sub{color:var(--dim);font-size:13px;margin-top:6px}
+  .delta{font-weight:700;font-variant-numeric:tabular-nums}
+  .delta.good{color:var(--good)} .delta.bad{color:var(--bad)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .k{font-size:14px;color:var(--dim)}
+  .row .v{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+  .splits{max-height:290px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .split{display:grid;grid-template-columns:46px 1fr 62px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .split:last-child{border-bottom:0}
+  .split .bar{height:9px;border-radius:5px;background:var(--card2);position:relative;overflow:hidden}
+  .split .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+  .split .bar i.good{background:var(--good)} .split .bar i.bad{background:var(--bad)}
+  .split .p{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs .inner{display:flex;width:100%;max-width:600px}
+  .tab{flex:1;background:none;border:0;padding:11px 0 12px;font-family:inherit;font-size:11.5px;font-weight:600;
+    color:var(--dim);display:grid;gap:3px;justify-items:center;cursor:pointer}
+  .tab.on{color:var(--accent)}
+  .tab svg{width:22px;height:22px}
+  body.running .tabs{display:none}
+  .gps{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--dim)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+  .dot.ok{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 22%,transparent)}
+  .dot.warn{background:var(--accent)} .dot.err{background:var(--bad)}
+  .hint{font-size:12.5px;color:var(--dim);line-height:1.5}
+  input[type=text],input[type=tel],textarea{width:100%;background:var(--card2);border:1px solid var(--line);
+    color:var(--txt);border-radius:12px;padding:13px 14px;font-size:16px;font-family:inherit}
+  textarea{resize:vertical;min-height:70px}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+  .sw{width:50px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+  .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .sw.on{background:var(--good)} .sw.on i{left:23px}
+  .chartsvg{width:100%;height:150px;display:block}
+  .empty{text-align:center;color:var(--dim);font-size:13.5px;padding:26px 10px}
+  .banner{background:var(--accent-soft);border:1px solid var(--accent);color:var(--txt);
+    border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:none;color:var(--dim);font-family:inherit;font-size:13.5px;font-weight:600;padding:9px;border-radius:9px;cursor:pointer}
+  .seg button.on{background:var(--card);color:var(--txt);box-shadow:var(--shadow)}
+  .runitem{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .runitem:last-child{border-bottom:0}
+  .runitem .d{flex:1;min-width:0}
+  .runitem .t{font-size:15px;font-weight:650}
+  .runitem .m{font-size:12px;color:var(--dim);margin-top:2px}
+  .chev{color:var(--dim);font-size:18px}
+  .stat{text-align:center;padding:6px 4px}
+  .stat .v{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+  .center{text-align:center}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:22px 0 10px;font-weight:650}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .warnbox{background:var(--card2);border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--dim);line-height:1.5}
+  dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--txt);max-width:520px;width:calc(100% - 28px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  dialog::backdrop{background:rgba(10,12,16,.55);backdrop-filter:blur(3px)}
+  .dlg{padding:18px}
+  .dlg h3{margin:0 0 4px;font-size:17px}
+  .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:#1b232e;color:#fff;padding:11px 16px;border-radius:12px;font-size:13.5px;z-index:100;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+  .flash{animation:flash .6s ease}
+  @keyframes flash{0%{background:var(--accent-soft)}100%{background:transparent}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">KC</div>
+      <div><h1>KatsuCurri</h1><div class="tag" id="tagline">corri · misura · migliora</div></div>
+    </div>
+    <button class="iconbtn" id="themeBtn" aria-label="Cambia tema" title="Chiaro / scuro">◐</button>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="screen active" id="screen-home">
+      <div id="recoverBanner" style="display:none"></div>
+
+      <div class="card">
+        <div class="target">
+          <div>
+            <div class="label">Passo target</div>
+            <div class="val mono" id="homeTarget">6'00"</div>
+          </div>
+          <div class="center">
+            <div class="label">10 km in</div>
+            <div class="val mono" id="homeTargetFinish">1:00:00</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row"><span class="k">Corse archiviate</span><span class="v" id="homeCount">0</span></div>
+        <div class="row"><span class="k">Chilometri totali</span><span class="v" id="homeKm">0,0 km</span></div>
+        <div class="row"><span class="k">Miglior passo medio</span><span class="v" id="homeBest">—</span></div>
+      </div>
+
+      <div style="height:14px"></div>
+      <button class="btn primary" id="startBtn" style="padding:20px;font-size:18px">Inizia corsa</button>
+      <p class="hint center" style="margin:10px 0 0">Il GPS parte al tocco. Tieni il telefono in mano o in un bracciale all'inizio, per agganciare i satelliti.</p>
+
+      <h2>Ultime corse</h2>
+      <div class="card" id="homeRecent"></div>
+    </section>
+
+    <!-- RUN -->
+    <section class="screen" id="screen-run">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div class="gps"><span class="dot" id="gpsDot"></span><span id="gpsText">GPS in avvio…</span></div>
+        <button class="btn sm ghost" id="pauseBtn">Pausa</button>
+      </div>
+
+      <div class="card hero center">
+        <div class="v mono" id="runTime">0:00</div>
+        <div class="sub"><span id="runDistance" class="mono" style="font-size:17px;font-weight:650;color:var(--txt)">0,00</span> km</div>
+      </div>
+
+      <div style="height:10px"></div>
+      <div class="grid2">
+        <div class="metric"><div class="v mono" id="runPace">--'--"</div><div class="k">Passo attuale</div></div>
+        <div class="metric"><div class="v mono" id="runAvg">--'--"</div><div class="k">Passo medio</div></div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="card" style="padding:13px 16px">
+        <div class="row" style="border:0;padding:0">
+          <span class="k">Vs target <span class="mono" id="runTarget">6'00"</span></span>
+          <span class="v"><span class="delta" id="runDelta">—</span></span>
+        </div>
+        <div class="hint" style="margin-top:4px">Proiezione 10 km a questo passo: <span class="mono" id="runProj">—</span></div>
+      </div>
+
+      <h2>Split</h2>
+      <div class="card splits" id="runSplits"><div class="empty" id="runSplitsEmpty">Il primo split al chilometro 1.</div></div>
+
+      <div style="height:14px"></div>
+      <button class="btn danger" id="stopBtn">Termina corsa</button>
+      <div style="height:10px"></div>
+    </section>
+
+    <!-- RESULT -->
+    <section class="screen" id="screen-result">
+      <h2 style="margin-top:6px">Corsa conclusa</h2>
+      <div class="card">
+        <div class="center">
+          <div class="big" id="resDistance" style="font-size:46px">0,00</div>
+          <div class="label" style="margin-top:2px">chilometri</div>
+        </div>
+        <div class="divider"></div>
+        <div class="grid3">
+          <div class="metric" style="border:0;padding:0"><div class="v mono" id="resTime">—</div><div class="k">Tempo</div></div>
+          <div class="metric" style="border:0;padding:0"><div class="v mono" id="resPace">—</div><div class="k">Passo medio</div></div>
+          <div class="metric" style="border:0;padding:0"><div class="v" id="resDelta">—</div><div class="k">vs target</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Previsione 10 km</div>
+        <div class="target" style="margin-top:6px">
+          <div class="val mono" id="resRiegel">—</div>
+          <div class="hint" style="text-align:right;max-width:180px" id="resRiegelNote">Formula di Riegel (esponente 1,06)</div>
+        </div>
+      </div>
+
+      <h2>Split al chilometro</h2>
+      <div class="card" id="resSplits"></div>
+
+      <h2>Note</h2>
+      <div class="card">
+        <textarea id="resNote" placeholder="Sensazioni, meteo, percorso…"></textarea>
+      </div>
+
+      <div style="height:14px"></div>
+      <button class="btn primary" id="saveBtn">Salva nell'archivio</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost" id="discardBtn">Scarta</button>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="screen" id="screen-history">
+      <div class="card">
+        <div class="grid3">
+          <div class="stat"><div class="v" id="hCount">0</div><div class="k">Corse</div></div>
+          <div class="stat"><div class="v" id="hKm">0</div><div class="k">Km</div></div>
+          <div class="stat"><div class="v" id="hBest">—</div><div class="k">Miglior passo</div></div>
+        </div>
+      </div>
+
+      <h2>Andamento del passo</h2>
+      <div class="card">
+        <div class="seg" style="margin-bottom:10px">
+          <button data-range="10" class="on">Ultime 10</button>
+          <button data-range="30">Ultime 30</button>
+          <button data-range="0">Tutte</button>
+        </div>
+        <div id="chartWrap"><div class="empty">Servono almeno 2 corse per il grafico.</div></div>
+      </div>
+
+      <h2>Archivio</h2>
+      <div class="card" id="historyList"></div>
+
+      <div style="height:14px"></div>
+      <div class="grid2">
+        <button class="btn sm ghost" id="exportCsv" style="width:100%">CSV split</button>
+        <button class="btn sm ghost" id="exportJson" style="width:100%">Backup JSON</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen" id="screen-settings">
+      <h2 style="margin-top:6px">Obiettivo</h2>
+      <div class="card">
+        <label class="label" for="setTarget">Passo target (min/km)</label>
+        <div style="height:6px"></div>
+        <input id="setTarget" type="tel" inputmode="numeric" placeholder="6:00" autocomplete="off">
+        <div class="hint" style="margin-top:8px">Formato minuti:secondi, per esempio <b>6:00</b> per 10 km in un'ora, oppure <b>5:45</b>.</div>
+        <div class="divider"></div>
+        <div class="row" style="border:0;padding:0 0 6px"><span class="k">10 km al target</span><span class="v mono" id="setFinish">1:00:00</span></div>
+      </div>
+
+      <h2>Corsa</h2>
+      <div class="card">
+        <div class="switch">
+          <div><div style="font-weight:600;font-size:15px">Annunci vocali ogni km</div><div class="hint">Voce italiana: split e passo medio.</div></div>
+          <button class="sw on" id="swVoice" aria-label="Annunci vocali"><i></i></button>
+        </div>
+        <div class="switch">
+          <div><div style="font-weight:600;font-size:15px">Tieni lo schermo acceso</div><div class="hint">Usa il blocco schermo del sistema, se disponibile.</div></div>
+          <button class="sw on" id="swWake" aria-label="Schermo acceso"><i></i></button>
+        </div>
+      </div>
+
+      <h2>Aspetto</h2>
+      <div class="card">
+        <div class="seg" id="themeSeg">
+          <button data-theme-opt="light">Chiaro</button>
+          <button data-theme-opt="dark">Scuro</button>
+          <button data-theme-opt="auto">Sistema</button>
+        </div>
+      </div>
+
+      <h2>Dati</h2>
+      <div class="card">
+        <div class="row"><span class="k">Corse salvate</span><span class="v" id="setRuns">0</span></div>
+        <div class="row"><span class="k">Spazio usato</span><span class="v" id="setSize">0 kB</span></div>
+        <div class="divider"></div>
+        <button class="btn sm ghost" id="importBtn" style="width:100%;margin-bottom:8px">Importa backup JSON</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <button class="btn sm danger" id="clearBtn" style="width:100%">Cancella tutto l'archivio</button>
+      </div>
+
+      <div style="height:16px"></div>
+      <div class="warnbox">
+        <b>Come funziona il GPS.</b> L'app disegna il percorso con il GPS del telefono e filtra i punti poco precisi. In tasca, con lo schermo spento, Android può sospendere il rilevamento: per misure precise usala con lo schermo acceso o il telefono in mano. Il passo è una stima, non un dato certificato.
+      </div>
+      <div class="hint center" style="margin:16px 0 26px">KatsuCurri · versione 1.0</div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <div class="inner">
+      <button class="tab on" data-go="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        <span>Corsa</span>
+      </button>
+      <button class="tab" data-go="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 3-4 6 7"/><path d="M3 21h18"/></svg>
+        <span>Archivio</span>
+      </button>
+      <button class="tab" data-go="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+        <span>Impostazioni</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<dialog id="detailDlg"><div class="dlg" id="detailBody"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>

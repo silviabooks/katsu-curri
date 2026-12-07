@@ -1,0 +1,8 @@
+{
+  "slug": "katsucurri",
+  "name": "KatsuCurri",
+  "description": "Traccia le corse con il GPS: passo, split al chilometro, confronto col target e previsione sui 10 km.",
+  "dynamic": false,
+  "icon": "icon.png",
+  "card": "card.png"
+}
